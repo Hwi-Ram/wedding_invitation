@@ -451,6 +451,15 @@
       } finally {
         btn.disabled = false;
       }
+
+      // 참석 여부(RSVP) 아코디언 토글
+      const rsvpToggleBtn = document.getElementById("rsvpToggleBtn");
+      const rsvpPanel = document.getElementById("rsvpPanel");
+      
+      rsvpToggleBtn.addEventListener("click", function () {
+        const isOpen = rsvpPanel.classList.toggle("open");
+        rsvpToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      });
     });
   </script>
 </body>
