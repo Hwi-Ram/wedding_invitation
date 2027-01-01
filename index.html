@@ -446,6 +446,17 @@
         });
         msg.textContent = "소중한 응답이 전달되었습니다. 감사합니다!";
         this.reset();
+
+        // 1.5초 후 안내 문구를 지우고 아코디언 자동 닫기
+        setTimeout(() => {
+          const btn = document.getElementById("rsvpToggleBtn");
+          const panel = document.getElementById("rsvpPanel");
+          if (btn && panel && panel.classList.contains("open")) {
+            panel.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+          }
+          msg.textContent = "";
+        }, 1500);
       } catch (err) {
         msg.textContent = "전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
       } finally {
