@@ -32,38 +32,6 @@
       margin-bottom: 20px;
       letter-spacing: 0.05em;
     }
-    
-    /* 참석 여부(RSVP) 토글(아코디언) */
-    .rsvp-toggle-btn {
-      width: 100%;
-      padding: 14px 16px;
-      background-color: #222;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .rsvp-toggle-btn .arrow {
-      transition: transform 0.25s ease;
-      font-size: 12px;
-    }
-    .rsvp-toggle-btn[aria-expanded="true"] .arrow {
-      transform: rotate(180deg);
-    }
-    .rsvp-panel {
-      display: none; /* 기본값: 접힘 */
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid #eee;
-    }
-    .rsvp-panel.open {
-      display: block;
-    }
 
     /* 사진 자리 플레이스홀더 */
     .photo-placeholder {
@@ -101,6 +69,38 @@
       color: #555;
     }
 
+    /* 참석 여부(RSVP) 토글(아코디언) */
+    .rsvp-toggle-btn {
+      width: 100%;
+      padding: 14px 16px;
+      background-color: #222;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rsvp-toggle-btn .arrow {
+      transition: transform 0.25s ease;
+      font-size: 12px;
+    }
+    .rsvp-toggle-btn[aria-expanded="true"] .arrow {
+      transform: rotate(180deg);
+    }
+    .rsvp-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+    .rsvp-panel.open {
+      display: block;
+    }
+
     /* 초대 문구 & 가족 정보 */
     .invite-text {
       white-space: pre-line;
@@ -128,8 +128,9 @@
       font-size: 14px;
     }
     .calendar th, .calendar td {
-      padding: 8px 0;
+      padding: 6px 0;
       text-align: center;
+      vertical-align: middle;
       width: 14.28%;
     }
     .calendar th:first-child, .calendar td:first-child { color: #d9534f; }
@@ -261,7 +262,7 @@
         </div>
       </div>
     </section>
-    
+
     <!-- 2. 참석 여부(RSVP) - 초대 문구 위, 기본 접힘 -->
     <section>
       <button
@@ -270,6 +271,7 @@
         id="rsvpToggleBtn"
         aria-expanded="false"
         aria-controls="rsvpPanel"
+        onclick="toggleRsvp()"
       >
         <span>참석 여부 전달하기</span>
         <span class="arrow">▼</span>
@@ -356,7 +358,6 @@
           <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
           <tr><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td></tr>
           <tr><td>30</td><td>31</td><td></td><td></td><td></td><td></td><td></td></tr>
-          
         </tbody>
       </table>
 
@@ -391,11 +392,29 @@
         </ul>
       </div>
     </section>
-
   </div>
 
   <script>
-    // 1. D-day 자동 계산 (2027-05-01 기준)
+    // 1. RSVP 아코디언 토글
+    function toggleRsvp() {
+      const btn = document.getElementById("rsvpToggleBtn");
+      const panel = document.getElementById("rsvpPanel");
+      if (!btn || !panel) return;
+
+      const isOpen = panel.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function closeRsvp() {
+      const btn = document.getElementById("rsvpToggleBtn");
+      const panel = document.getElementById("rsvpPanel");
+      if (!btn || !panel) return;
+
+      panel.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+
+    // 2. D-day 자동 계산 (2027-05-01 기준)
     function updateDday() {
       const target = new Date(2027, 4, 1); // 월은 0부터 시작 (4 = 5월)
       const now = new Date();
@@ -413,48 +432,47 @@
     }
     updateDday();
 
-    // 2. 참석 여부(RSVP) -> 구글 스프레드시트 연동
+    // 3. 참석 여부(RSVP) -> 구글 스프레드시트 연동 및 제출 후 자동 접힘
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxia3yyOJXc6nwcmQUMVhNR4g7nI56_HlNU0lBX-9M1NLZwFatBZy1Whr_tV7su8gB06Q/exec";
 
     document.getElementById("rsvpForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
       const msg = document.getElementById("rsvpMsg");
+      const form = this;
 
       const formData = {
-        side: this.side.value,
-        attendance: this.attendance.value,
-        name: this.name.value.trim(),
-        memo: this.memo.value.trim()
+        side: form.side.value,
+        attendance: form.attendance.value,
+        name: form.name.value.trim(),
+        memo: form.memo.value.trim()
       };
 
       btn.disabled = true;
-      msg.textContent = "전송 중입니다..";
+      msg.textContent = "전송 중입니다...";
 
       if (!SCRIPT_URL.startsWith("https://")) {
-        msg.textContent = "연동 URL이 아직 설정되지 않았습니다. (로컬 테스트 확인 완료)";
-        btn.disabled = false;
+        msg.textContent = "연동 URL이 아직 설정되지 않았습니다. (1.5초 후 접힘)";
+        form.reset();
+        setTimeout(() => {
+          closeRsvp();
+          msg.textContent = "";
+          btn.disabled = false;
+        }, 1500);
         return;
       }
 
       try {
         await fetch(SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors", // CORS 오류 방지
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(formData)
         });
         msg.textContent = "소중한 응답이 전달되었습니다. 감사합니다!";
-        this.reset();
-
-        // 1.5초 후 안내 문구를 지우고 아코디언 자동 닫기
+        form.reset();
         setTimeout(() => {
-          const btn = document.getElementById("rsvpToggleBtn");
-          const panel = document.getElementById("rsvpPanel");
-          if (btn && panel && panel.classList.contains("open")) {
-            panel.classList.remove("open");
-            btn.setAttribute("aria-expanded", "false");
-          }
+          closeRsvp();
           msg.textContent = "";
         }, 1500);
       } catch (err) {
@@ -462,15 +480,6 @@
       } finally {
         btn.disabled = false;
       }
-
-      // 참석 여부(RSVP) 아코디언 토글
-      const rsvpToggleBtn = document.getElementById("rsvpToggleBtn");
-      const rsvpPanel = document.getElementById("rsvpPanel");
-      
-      rsvpToggleBtn.addEventListener("click", function () {
-        const isOpen = rsvpPanel.classList.toggle("open");
-        rsvpToggleBtn.setAttribute("aria-expanded", String(isOpen));
-      });
     });
   </script>
 </body>
