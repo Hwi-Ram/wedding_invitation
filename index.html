@@ -32,6 +32,38 @@
       margin-bottom: 20px;
       letter-spacing: 0.05em;
     }
+    
+    /* 참석 여부(RSVP) 토글(아코디언) */
+    .rsvp-toggle-btn {
+      width: 100%;
+      padding: 14px 16px;
+      background-color: #222;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rsvp-toggle-btn .arrow {
+      transition: transform 0.25s ease;
+      font-size: 12px;
+    }
+    .rsvp-toggle-btn[aria-expanded="true"] .arrow {
+      transform: rotate(180deg);
+    }
+    .rsvp-panel {
+      display: none; /* 기본값: 접힘 */
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+    .rsvp-panel.open {
+      display: block;
+    }
 
     /* 사진 자리 플레이스홀더 */
     .photo-placeholder {
@@ -102,15 +134,28 @@
     }
     .calendar th:first-child, .calendar td:first-child { color: #d9534f; }
     .calendar th:last-child, .calendar td:last-child { color: #337ab7; }
-    .calendar td.wedding-day {
-      background-color: #222;
+    .calendar .wedding-day-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .calendar .wedding-day {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background-color: #f4a6b8;
       color: #fff;
       border-radius: 50%;
       font-weight: 700;
-      display: inline-block;
-      width: 32px;
-      height: 32px;
-      line-height: 16px;
+      line-height: 1;
+    }
+    .calendar .wedding-heart {
+      font-size: 9px;
+      line-height: 1;
+      color: #e87a90;
     }
     .dday-badge {
       display: inline-block;
@@ -216,8 +261,63 @@
         </div>
       </div>
     </section>
+    
+    <!-- 2. 참석 여부(RSVP) - 초대 문구 위, 기본 접힘 -->
+    <section>
+      <button
+        type="button"
+        class="rsvp-toggle-btn"
+        id="rsvpToggleBtn"
+        aria-expanded="false"
+        aria-controls="rsvpPanel"
+      >
+        <span>참석 여부 전달하기</span>
+        <span class="arrow">▼</span>
+      </button>
 
-    <!-- 2. 초대 문구 & 가족 정보 -->
+      <div class="rsvp-panel" id="rsvpPanel">
+        <form class="rsvp-form" id="rsvpForm">
+          <div class="form-group">
+            <span class="form-label">구분</span>
+            <div class="check-row">
+              <label class="check-btn">
+                <input type="radio" name="side" value="신랑측" required /> 신랑측
+              </label>
+              <label class="check-btn">
+                <input type="radio" name="side" value="신부측" required /> 신부측
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">참석 여부</span>
+            <div class="check-row">
+              <label class="check-btn">
+                <input type="radio" name="attendance" value="참석" required /> 참석
+              </label>
+              <label class="check-btn">
+                <input type="radio" name="attendance" value="미참석" required /> 미참석
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="guestName">성함</label>
+            <input type="text" id="guestName" name="name" placeholder="이름을 입력해주세요" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="guestMemo">전달 사항</label>
+            <textarea id="guestMemo" name="memo" placeholder="동참 인원 등 전달할 내용을 입력해주세요(선택)"></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">전달하기</button>
+          <div class="rsvp-msg" id="rsvpMsg"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. 초대 문구 & 가족 정보 -->
     <section>
       <h2>초대합니다</h2>
       <!-- 아래 문구를 후보 1, 2, 3 중 원하는 내용으로 교체해 사용하세요 -->
@@ -229,7 +329,7 @@
       </div>
     </section>
 
-    <!-- 3. 날짜 안내, 캘린더, D-day -->
+    <!-- 4. 날짜 안내, 캘린더, D-day -->
     <section>
       <h2>예식 일시</h2>
       <div class="date-text">2027년 5월 1일 토요일 오후 12시</div>
@@ -251,13 +351,19 @@
           <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
           <tr><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td></tr>
           <tr><td>30</td><td>31</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <td>
+              <span class="wedding-day-wrap">
+                <span class="wedding-day">1</span>
+                <span class="wedding-heart" aria-hidden="true">♥</span>
+              </span>
+            </td>
         </tbody>
       </table>
 
       <div class="dday-badge" id="dday">계산 중...</div>
     </section>
 
-    <!-- 4. 갤러리 (자리만 확보) -->
+    <!-- 5. 갤러리 (자리만 확보) -->
     <section>
       <h2>갤러리</h2>
       <div class="gallery-grid">
@@ -268,7 +374,7 @@
       </div>
     </section>
 
-    <!-- 5. 오시는 길 & 주차 안내 -->
+    <!-- 6. 오시는 길 & 주차 안내 -->
     <section>
       <h2>오시는 길</h2>
       <div class="address-box">
@@ -286,48 +392,6 @@
       </div>
     </section>
 
-    <!-- 6. 참석 여부(RSVP) -->
-    <section>
-      <h2>참석 여부 전달</h2>
-      <form class="rsvp-form" id="rsvpForm">
-        <div class="form-group">
-          <span class="form-label">구분</span>
-          <div class="check-row">
-            <label class="check-btn">
-              <input type="radio" name="side" value="신랑측" required /> 신랑측
-            </label>
-            <label class="check-btn">
-              <input type="radio" name="side" value="신부측" required /> 신부측
-            </label>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">참석 여부</span>
-          <div class="check-row">
-            <label class="check-btn">
-              <input type="radio" name="attendance" value="참석" required /> 참석
-            </label>
-            <label class="check-btn">
-              <input type="radio" name="attendance" value="미참석" required /> 미참석
-            </label>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="guestName">성함</label>
-          <input type="text" id="guestName" name="name" placeholder="이름을 입력해주세요" required />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="guestMemo">전달 사항</label>
-          <textarea id="guestMemo" name="memo" placeholder="동참 인원 등 전달할 내용을 입력해주세요(선택)"></textarea>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">전달하기</button>
-        <div class="rsvp-msg" id="rsvpMsg"></div>
-      </form>
-    </section>
   </div>
 
   <script>
